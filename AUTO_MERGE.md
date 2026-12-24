@@ -10,12 +10,13 @@ Only documentation can pass, because a merge to main reaches users:
   main. The agents, commands, skills, playbooks and hooks in it run on the user's machine.
 - Every merge to main runs the `Release` workflow. A `feat`, `fix`, `perf` or breaking commit
   publishes a new version, the CLI binaries and the `kanban-viewer` image. A `docs` commit does not.
-  The release follows the commit type, not the files, so title a docs change `docs:`.
+  The release follows the commit type and ignores which files changed, so title a docs change
+  `docs:`. The check cannot read the commit type, so whoever merges has to look at it.
 
 ## What "would merge" requires
 
-- `Detect Changes` and `Validate Commit Messages` each concluded `success` on the PR head. They run
-  on every PR. `skipped` and `neutral` do not count as success.
+- `Detect Changes`, `Validate Commit Messages` and `OKtoMerge / Review` each concluded `success` on
+  the PR head. They run on every PR to main. `skipped` and `neutral` do not count as success.
 - At most 200 changed lines and 8 files.
 - Every file is in `allow_paths` and none is in `deny_paths`. `.github/**` and agent instruction
   files are always denied.
@@ -24,7 +25,7 @@ Only documentation can pass, because a merge to main reaches users:
 
 The test jobs (`Root Test Suite`, `Go CLI`, `Kanban Viewer`, `MCP Server`, `Shared Package`,
 `dist freshness check`) are left out. Each runs only when its own files change and is skipped on
-other PRs, so requiring one would block every docs PR. No check reads the prose itself.
+other PRs, so requiring one would block every docs PR.
 
 ```yaml
 max_changed_lines: 200  # small enough to read in one sitting
@@ -32,6 +33,7 @@ max_changed_files: 8  # keeps a verdict to one focused change
 required_checks:
   - "Detect Changes"  # shows that CI ran on this head
   - "Validate Commit Messages"  # the commit type decides whether a merge publishes a release
+  - "OKtoMerge / Review"  # review check, and the only one that reads the prose
 allow_paths:
   - "docs/**"  # guides and notes, except the ones denied below
   - "README.md"  # root readme
